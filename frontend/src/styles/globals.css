@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: #285B43;
+  --color-brand-dark: #173E2D;
+  --color-orange: #F29A54;
+  --color-cream: #FAF8F3;
+  --color-ink: #242424;
+  --color-muted: #6D716E;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply m-0 overflow-x-hidden bg-cream font-sans text-ink antialiased; }
+  button, a, input, select { font: inherit; }
+  a { @apply no-underline; }
+  section[id] { scroll-margin-top: 6rem; }
+  ::selection { @apply bg-orange/35 text-ink; }
+  :focus-visible { outline: 2px solid #285B43; outline-offset: 3px; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@layer components {
+  .page-shell { @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12; }
+  .section-space { @apply py-20 sm:py-24 lg:py-30; }
+  .eyebrow { @apply text-sm font-extrabold uppercase tracking-[.16em] text-brand; }
+  .section-title { @apply mt-4 text-balance text-4xl font-extrabold leading-[1.06] tracking-[-.05em] text-ink sm:text-5xl lg:text-6xl; }
+  .scene { @apply relative; }
+  .parking-range { @apply h-1.5 cursor-pointer appearance-none rounded-full bg-black/10 accent-brand; }
+  .parking-map-grid {
+    background-image: linear-gradient(rgba(40, 91, 67, .09) 1px, transparent 1px), linear-gradient(90deg, rgba(40, 91, 67, .09) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .booking-input { @apply min-h-12 w-full rounded-xl border border-black/10 bg-cream px-4 text-sm font-bold text-ink outline-none transition focus:border-brand focus:ring-3 focus:ring-brand/10; }
+  .detail-action { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-black/10 bg-white px-4 text-sm font-extrabold text-ink transition hover:-translate-y-0.5 hover:border-brand/25 hover:bg-cream; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

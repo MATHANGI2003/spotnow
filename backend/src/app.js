@@ -1,11 +1,27 @@
 import cors from 'cors'
 import express from 'express'
 import helmet from 'helmet'
-import { getDbStatus } from './config/db.js'
+import { connectDB, getDbStatus } from './config/db.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 import bookingRoutes from './routes/bookingRoutes.js'
 import parkingRoutes from './routes/parkingRoutes.js'
+import { ensureSeededListings } from './seed/seedListings.js'
 import { getEmailProviderInfo } from './utils/emailService.js'
+
+let seedPromise
+
+async function prepareBackend() {
+  await connectDB()
+
+  if (!seedPromise) {
+    seedPromise = ensureSeededListings().catch((error) => {
+      seedPromise = undefined
+      throw error
+    })
+  }
+
+  await seedPromise
+}
 
 export function createApp() {
   const app = express()
@@ -51,4 +67,19 @@ export function createApp() {
   app.use(errorHandler)
 
   return app
+}
+
+const app = createApp()
+
+export default async function handler(req, res) {
+  try {
+    await prepareBackend()
+  } catch (error) {
+    console.error('Failed to initialize SpotNow API:', error)
+    return res.status(503).json({
+      message: 'Backend initialization failed. Check MongoDB connectivity and Vercel environment variables.',
+    })
+  }
+
+  return app(req, res)
 }

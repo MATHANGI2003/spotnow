@@ -1,6 +1,6 @@
 import mongoose from 'mongoose'
 
-let isConnected = false
+let connectionPromise
 
 /**
  * Connect to MongoDB using Mongoose and return the active connection.
@@ -10,19 +10,27 @@ export async function connectDB(uri = process.env.MONGODB_URI) {
     throw new Error('MONGODB_URI is not defined in environment variables.')
   }
 
-  if (isConnected && mongoose.connection.readyState === 1) {
+  if (mongoose.connection.readyState === 1) {
     return mongoose.connection
+  }
+
+  if (connectionPromise) {
+    return connectionPromise
   }
 
   mongoose.set('strictQuery', true)
 
-  const conn = await mongoose.connect(uri, {
-    serverSelectionTimeoutMS: 10000,
-    socketTimeoutMS: 45000,
-  })
+  connectionPromise = mongoose
+    .connect(uri, {
+      serverSelectionTimeoutMS: 10000,
+      socketTimeoutMS: 45000,
+    })
+    .then((conn) => conn.connection)
+    .finally(() => {
+      connectionPromise = undefined
+    })
 
-  isConnected = conn.connection.readyState === 1
-  return conn.connection
+  return connectionPromise
 }
 
 export function getDbStatus() {

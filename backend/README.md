@@ -4,8 +4,9 @@
 
 1. Copy `.env.example` to `.env` and set `MONGODB_URI`.
 2. Set `CORS_ORIGIN` to any additional frontend origins (for example,
-   `http://localhost:5173`). The production frontend origin
-   `https://spotnow-pmwc.vercel.app` and local Vite origins are allowed by default.
+   `http://localhost:5173`). The production frontend origin,
+   local Vite origins, and this project's Vercel preview deployments are allowed
+   by default.
 3. Run `npm install`, then `npm start`.
 
 The backend listens on port 5000 by default. Seed listings are added automatically
@@ -20,7 +21,7 @@ when the server starts. To seed them separately, run `npm run seed`.
    - `MONGODB_URI`: the MongoDB Atlas connection string.
    - `CORS_ORIGIN`: optional additional frontend origin(s), including `https://`.
      Multiple origins can be separated with commas; the production frontend
-     origin is allowed by default.
+     origin and this project's Vercel preview deployments are allowed by default.
    - Optional email delivery: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`,
      `EMAIL_USER`, `EMAIL_PASS`, and `EMAIL_FROM`.
 4. Ensure the MongoDB Atlas cluster is running and its network access rules allow

@@ -25,20 +25,25 @@ test('serverless CORS preflight responds before backend initialization', async (
   }))
 
   const { port } = server.address()
-  const response = await fetch(`http://127.0.0.1:${port}/api/bookings`, {
-    method: 'OPTIONS',
-    headers: {
-      Origin: 'https://spotnow-pmwc.vercel.app',
-      'Access-Control-Request-Method': 'POST',
-      'Access-Control-Request-Headers': 'content-type',
-    },
-  })
-
-  assert.equal(response.status, 204)
-  assert.equal(
-    response.headers.get('access-control-allow-origin'),
+  const apiUrl = `http://127.0.0.1:${port}/api/bookings`
+  const allowedOrigins = [
     'https://spotnow-pmwc.vercel.app',
-  )
+    'https://spotnow-pmwc-e5j6sl2nb-mathangi2003s-projects.vercel.app',
+  ]
+
+  for (const origin of allowedOrigins) {
+    const response = await fetch(apiUrl, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: origin,
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'content-type',
+      },
+    })
+
+    assert.equal(response.status, 204)
+    assert.equal(response.headers.get('access-control-allow-origin'), origin)
+  }
 })
 
 test('seed data contains both Bengaluru and Chennai parking spaces with unique IDs', () => {

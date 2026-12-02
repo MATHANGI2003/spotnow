@@ -40,7 +40,17 @@ export function createApp() {
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+        const isVercelPreviewOrigin =
+          origin &&
+          /^https:\/\/spotnow-pmwc-[a-z0-9-]+-mathangi2003s-projects\.vercel\.app$/i.test(
+            origin,
+          )
+        if (
+          !origin ||
+          allowedOrigins.includes('*') ||
+          allowedOrigins.includes(origin) ||
+          isVercelPreviewOrigin
+        ) {
           return callback(null, true)
         }
         return callback(new Error(`Origin ${origin} not allowed by CORS.`))

@@ -20,7 +20,7 @@ async function request(path, options = {}) {
     response = await fetch(url, {
       ...rest,
       headers: {
-        'Content-Type': 'application/json',
+        ...(rest.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
         ...headers,
       },
     })

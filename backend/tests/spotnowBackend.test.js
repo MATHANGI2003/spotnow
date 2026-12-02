@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
 import test from 'node:test'
+import handler from '../src/app.js'
 import { seedListingsData } from '../src/seed/listingsData.js'
 import {
   canCancelBooking,
@@ -14,6 +16,30 @@ import {
   formatBookingReceiptEmail,
   getEmailProviderInfo,
 } from '../src/utils/emailService.js'
+
+test('serverless CORS preflight responds before backend initialization', async (t) => {
+  const server = createServer((req, res) => handler(req, res))
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise((resolve, reject) => {
+    server.close((error) => (error ? reject(error) : resolve()))
+  }))
+
+  const { port } = server.address()
+  const response = await fetch(`http://127.0.0.1:${port}/api/bookings`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://spotnow-pmwc.vercel.app',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'content-type',
+    },
+  })
+
+  assert.equal(response.status, 204)
+  assert.equal(
+    response.headers.get('access-control-allow-origin'),
+    'https://spotnow-pmwc.vercel.app',
+  )
+})
 
 test('seed data contains both Bengaluru and Chennai parking spaces with unique IDs', () => {
   const cities = new Set(seedListingsData.map((item) => item.city))

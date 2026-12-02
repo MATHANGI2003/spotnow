@@ -26,11 +26,15 @@ async function prepareBackend() {
 export function createApp() {
   const app = express()
 
-  const rawOrigins = process.env.CORS_ORIGIN || 'http://localhost:5173,http://127.0.0.1:5173'
-  const allowedOrigins = rawOrigins
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean)
+  const allowedOrigins = [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'https://spotnow-pmwc.vercel.app',
+    ...(process.env.CORS_ORIGIN || '')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+  ]
 
   app.use(helmet())
   app.use(
@@ -80,6 +84,10 @@ export function createApp() {
 const app = createApp()
 
 export default async function handler(req, res) {
+  if (req.method === 'OPTIONS') {
+    return app(req, res)
+  }
+
   try {
     await prepareBackend()
   } catch (error) {

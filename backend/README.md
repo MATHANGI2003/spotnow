@@ -25,7 +25,8 @@ when the server starts. To seed them separately, run `npm run seed`.
    changing outbound IPs; prefer a static-egress option when available rather
    than leaving unrestricted network access enabled.
 5. Deploy. The health endpoint is `/api/health`; listing and booking endpoints
-   remain under `/api/listings` and `/api/bookings`.
+   remain under `/api/listings` and `/api/bookings`. The catch-all function
+   preserves these API paths; the backend root returns a small status response.
 
 The serverless handler reuses MongoDB connections while an instance is warm and
 ensures the default listings exist when an instance initializes.

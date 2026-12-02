@@ -46,6 +46,14 @@ export function createApp() {
   )
   app.use(express.json({ limit: '100kb' }))
 
+  app.get('/', (_req, res) => {
+    res.json({
+      service: 'spotnow-backend',
+      status: 'ok',
+      health: '/api/health',
+    })
+  })
+
   app.get('/api/health', (_req, res) => {
     const dbStatus = getDbStatus()
     const ok = dbStatus === 'connected'
